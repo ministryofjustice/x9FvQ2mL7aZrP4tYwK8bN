@@ -23,7 +23,8 @@ stored on GitHub and deployed into a production environment in the cloud.
 # -------------
 # A) Create a new branch from main called 'tech-test-{yourname}'
 
-
+import pandas as pd
+import numpy as np
 # Task 2: Load the CSV data
 # ------------------------------------
 # A CSV file containing objects of search and their codes
@@ -31,6 +32,11 @@ stored on GitHub and deployed into a production environment in the cloud.
 #
 # A) Load this data into an appropriate data structure for processing.
 
+df = pd.read_csv("data/object_of_search_codes.csv")
+print (df.head())
+print (df.info())
+print (df.describe())
+print (df.columns)
 
 # Task 3: Load API data
 # --------------------------------
@@ -46,6 +52,28 @@ stored on GitHub and deployed into a production environment in the cloud.
 # A) Ingest the required dataset from the correct API endpoint.
 
 
+import requests
+
+
+def load_api_data(
+    force: str,
+    date: str,
+) -> list[dict[str, str | int | dict[str, str]]]:
+    url = f"https://data.police.uk/api/stops-no-location?date={date}&force={force}"
+
+    response = requests.get(url)
+    data = response.json()
+    
+    return data
+
+
+api_data = load_api_data(
+    force="leicestershire",
+    date="2025-01"
+)
+
+
+
 # Task 4: Join and enrich the data
 # --------------------------------
 # A) Join the API response and the CSV file data together using the 'object_of_search' column
@@ -55,6 +83,15 @@ stored on GitHub and deployed into a production environment in the cloud.
 # 
 # C) Output the dataset as a CSV to 'output/combined_search_data.csv'
 
+print (df.columns)
+
+api_data = pd.DataFrame(api_data)
+
+merged_df = pd.merge(api_data, df, left_on="object_of_search", right_on="object_of_search", how="inner")
+
+merged_df["arrest_flag"] = (merged_df["outcome"] == "Arrest").astype(int)
+
+merged_df.to_csv('output/combined_search_data.csv')
 
 # Task 5: Unit Testing
 # ---------------
@@ -97,7 +134,17 @@ sample_data = [
 ]
 
 
+ 
+print(find_records_in_age_range(arrest_data=sample_data, min_age=18, max_age=40))
+
+
+
+
+
+
+
 # Task 6: Close
 # -------------
 # A) Commit your code to the branch 'tech-test-{yourname}'
 # B) Push the branch to GitHub
+
